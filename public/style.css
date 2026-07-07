@@ -1,0 +1,183 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f4f6f8;
+  color: #1c1e21;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 2rem;
+  background: #1877f2;
+  color: white;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 0.95rem;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.header-actions button {
+  border: none;
+  font-weight: 600;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#scrapeBtn {
+  background: white;
+  color: #1877f2;
+}
+
+#pauseBtn {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+#pauseBtn.active {
+  background: white;
+  color: #1877f2;
+  border-color: white;
+}
+
+.header-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-bar {
+  padding: 0.75rem 2rem;
+  background: #e7f3ff;
+  border-bottom: 1px solid #d0e7ff;
+  font-size: 0.9rem;
+}
+
+.status-bar.error {
+  background: #ffebe8;
+  border-color: #ffc9c2;
+}
+
+#listings {
+  padding: 1.5rem 2rem 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 1rem;
+  background: white;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.card img {
+  width: 180px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #eef1f4;
+}
+
+.card .placeholder {
+  width: 180px;
+  height: 140px;
+  border-radius: 8px;
+  background: #eef1f4;
+  display: grid;
+  place-items: center;
+  color: #65676b;
+  font-size: 0.85rem;
+}
+
+.card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  color: #65676b;
+  font-size: 0.9rem;
+}
+
+.price {
+  color: #1877f2;
+  font-weight: 700;
+}
+
+.description {
+  margin: 0 0 0.75rem;
+  line-height: 1.45;
+}
+
+.contact {
+  background: #f7f8fa;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.contact h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.contact p {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+}
+
+.contact a {
+  color: #1877f2;
+  text-decoration: none;
+}
+
+.empty {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  color: #65676b;
+}
+
+@media (max-width: 720px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .card img,
+  .card .placeholder {
+    width: 100%;
+  }
+}

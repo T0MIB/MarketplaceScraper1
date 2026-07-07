@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="sk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FB Marketplace – SK reality</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Facebook Marketplace Scraper</h1>
+        <p class="subtitle">Najnovšie nehnuteľnosti na Slovensku nad 10 000 €</p>
+      </div>
+      <div class="header-actions">
+        <button id="pauseBtn" type="button">Pozastaviť auto-refresh</button>
+        <button id="scrapeBtn" type="button">Spustiť scraping</button>
+      </div>
+    </header>
+
+    <section class="status-bar" id="statusBar">
+      <span id="statusText">Načítavam stav…</span>
+    </section>
+
+    <main id="listings"></main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
