@@ -1,4 +1,6 @@
 const scrapeBtn = document.getElementById('scrapeBtn');
+const scrapeMarketplaceBtn = document.getElementById('scrapeMarketplaceBtn');
+const statusScrapeMarketplaceBtn = document.getElementById('statusScrapeMarketplaceBtn');
 const pauseBtn = document.getElementById('pauseBtn');
 const exportBtn = document.getElementById('exportBtn');
 const newLeadBtn = document.getElementById('newLeadBtn');
@@ -372,9 +374,23 @@ async function removeGroup(id) {
   }
 }
 
+function setScrapeButtonsDisabled(disabled) {
+  scrapeBtn.disabled = disabled;
+  scrapeMarketplaceBtn.disabled = disabled;
+  statusScrapeMarketplaceBtn.disabled = disabled;
+}
+
 async function loadStatus() {
   const response = await fetch('/api/status');
   const status = await response.json();
+
+  if (!response.ok || status.ok === false) {
+    statusBar.classList.add('error');
+    statusText.textContent = status.message
+      || 'Server nevrátil stav. Skontroluj, či je nastavená databáza (npm run db:setup).';
+    setScrapeButtonsDisabled(true);
+    return;
+  }
 
   const parts = [
     `Posledný sync: ${formatDate(status.lastScrape)}`,
@@ -402,10 +418,10 @@ async function loadStatus() {
   }
 
   if (status.isScraping) {
-    scrapeBtn.disabled = true;
-    parts.push('Sync prebieha…');
+    setScrapeButtonsDisabled(true);
+    parts.push('Scraping prebieha…');
   } else {
-    scrapeBtn.disabled = false;
+    setScrapeButtonsDisabled(false);
   }
 
   statusText.textContent = parts.join(' · ');
@@ -414,29 +430,49 @@ async function loadStatus() {
 async function loadListings() {
   const response = await fetch('/api/listings');
   const data = await response.json();
+
+  if (!response.ok || data.ok === false) {
+    allListings = [];
+    renderListings([]);
+    if (data.message) {
+      statusBar.classList.add('error');
+      statusText.textContent = data.message;
+    }
+    return;
+  }
+
   allListings = data.listings || [];
   renderListings(allListings);
 }
 
-async function runScrape() {
-  scrapeBtn.disabled = true;
-  statusText.textContent = 'Sync prebieha, môže trvať 2–4 minúty…';
+async function runScrape(endpoint = '/api/scrape', label = 'Sync') {
+  setScrapeButtonsDisabled(true);
+  statusText.textContent = `${label} prebieha, môže trvať 2–4 minúty…`;
 
   try {
-    const response = await fetch('/api/scrape', { method: 'POST' });
+    const response = await fetch(endpoint, { method: 'POST' });
     const result = await response.json();
 
-    if (!result.ok) {
+    if (!response.ok || result.ok === false) {
       statusBar.classList.add('error');
+      statusText.textContent = result.message || `Scraping zlyhal (HTTP ${response.status})`;
+    } else {
+      statusBar.classList.remove('error');
       statusText.textContent = result.message;
     }
   } catch (error) {
     statusBar.classList.add('error');
-    statusText.textContent = error.message;
+    statusText.textContent = error.message === 'Failed to fetch'
+      ? 'Nepodarilo sa spojiť so serverom. Skontroluj, či beží npm start na porte 3001.'
+      : error.message;
   }
 
   await loadStatus();
   await loadListings();
+}
+
+async function runMarketplaceScrape() {
+  return runScrape('/api/scrape/marketplace', 'Scraping FB Marketplace');
 }
 
 async function toggleSchedulePause() {
@@ -468,7 +504,9 @@ async function toggleSchedulePause() {
 }
 
 bindFilterControls();
-scrapeBtn.addEventListener('click', runScrape);
+scrapeBtn.addEventListener('click', () => runScrape('/api/scrape', 'Sync všetkých zdrojov'));
+scrapeMarketplaceBtn.addEventListener('click', runMarketplaceScrape);
+statusScrapeMarketplaceBtn.addEventListener('click', runMarketplaceScrape);
 pauseBtn.addEventListener('click', toggleSchedulePause);
 
 loadStatus();

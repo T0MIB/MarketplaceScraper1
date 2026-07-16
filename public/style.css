@@ -218,6 +218,34 @@ input {
   color: #b91c1c;
 }
 
+.status-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.status-scrape {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.status-scrape:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.status-scrape:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .status-pause {
   border: none;
   background: transparent;

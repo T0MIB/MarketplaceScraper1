@@ -43,8 +43,8 @@ function getLatestExpectedRun(before = new Date()) {
   return null;
 }
 
-export function checkMissedScrape() {
-  const store = readStore();
+export async function checkMissedScrape() {
+  const store = await readStore();
   if (store.schedulePaused) return null;
 
   const expectedAt = getLatestExpectedRun();
@@ -53,14 +53,14 @@ export function checkMissedScrape() {
   const graceDeadline = new Date(expectedAt.getTime() + GRACE_MINUTES * 60000);
   if (new Date() < graceDeadline) return null;
 
-  const lastSync = getLastSync();
+  const lastSync = await getLastSync();
   const lastRunAt = lastSync?.startedAt ? new Date(lastSync.startedAt) : null;
 
   if (lastRunAt && lastRunAt >= expectedAt) {
     return null;
   }
 
-  const user = getResponsibleUser();
+  const user = await getResponsibleUser();
   return createAlert({
     type: 'sync',
     userId: user?.id,
@@ -69,8 +69,8 @@ export function checkMissedScrape() {
   });
 }
 
-export function buildUserMonitoringRows(systemStatus) {
-  const { users, alerts, syncRuns } = readMonitoring();
+export async function buildUserMonitoringRows(systemStatus) {
+  const { users, alerts, syncRuns } = await readMonitoring();
 
   return users.map((user) => {
     const userAlerts = alerts.filter((alert) => alert.userId === user.id && !alert.read);
@@ -112,30 +112,37 @@ export function buildUserMonitoringRows(systemStatus) {
 }
 
 export function startMonitoringLoop() {
-  const store = readStore();
-  const monitoring = readMonitoring();
+  (async () => {
+    try {
+      const store = await readStore();
+      const monitoring = await readMonitoring();
 
-  if (!monitoring.syncRuns.length && store.lastScrape) {
-    const listings = store.listings || [];
-    recordSyncRun({
-      trigger: 'imported',
-      status: store.lastError ? 'error' : 'ok',
-      leadsAdded: listings.length,
-      durationMs: 0,
-      error: store.lastError,
-      sources: ['fb_mp'],
-    });
-  }
+      if (!monitoring.syncRuns.length && store.lastScrape) {
+        const listings = store.listings || [];
+        await recordSyncRun({
+          trigger: 'imported',
+          status: store.lastError ? 'error' : 'ok',
+          leadsAdded: listings.length,
+          durationMs: 0,
+          error: store.lastError,
+          sources: ['fb_mp'],
+        });
+      }
 
-  checkMissedScrape();
+      await checkMissedScrape();
+    } catch (error) {
+      console.warn('Monitoring loop: DB nie je pripravená —', error.message);
+    }
+  })();
+
   setInterval(() => {
-    checkMissedScrape();
+    checkMissedScrape().catch(() => {});
   }, CHECK_INTERVAL_MS);
 }
 
-export function getDashboardPayload(systemStatus, sources) {
-  const monitoring = readMonitoring();
-  const users = buildUserMonitoringRows(systemStatus);
+export async function getDashboardPayload(systemStatus, sources) {
+  const monitoring = await readMonitoring();
+  const users = await buildUserMonitoringRows(systemStatus);
   const unreadAlerts = monitoring.alerts.filter((alert) => !alert.read);
 
   return {

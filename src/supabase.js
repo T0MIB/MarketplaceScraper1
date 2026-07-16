@@ -17,13 +17,17 @@ export function getSupabase() {
   return client;
 }
 
+export function isDbConfigured() {
+  return Boolean(config.supabaseUrl && config.supabaseAnonKey);
+}
+
 export async function checkSupabaseHealth() {
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
     return { ok: false, reason: 'missing_credentials' };
   }
 
   try {
-    const response = await fetch(`${config.supabaseUrl}/rest/v1/`, {
+    const response = await fetch(`${config.supabaseUrl}/auth/v1/health`, {
       headers: {
         apikey: config.supabaseAnonKey,
         Authorization: `Bearer ${config.supabaseAnonKey}`,

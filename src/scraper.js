@@ -211,14 +211,34 @@ function collectGroupNames(rows) {
   return names;
 }
 
+export async function scrapeMarketplaceOnly() {
+  const marketplaceRows = await discoverMarketplaceListings(config.maxMarketplaceListings);
+  const apiErrors = marketplaceRows.filter((row) => row.error).map((row) => row.error);
+  const marketplaceFiltered = filterListings(marketplaceRows);
+  const normalized = marketplaceFiltered.map(normalizeMarketplaceListing);
+  const unique = dedupeByUrl(normalized);
+  const newest = sortByNewest(unique).slice(0, config.maxMarketplaceListings);
+
+  if (newest.length === 0) {
+    const errorSummary = [...new Set(apiErrors)].join('; ');
+    throw new Error(
+      errorSummary
+        ? `Bright Data nevrátilo žiadne inzeráty: ${errorSummary}`
+        : 'Bright Data nevrátilo žiadne inzeráty pre zadané filtre',
+    );
+  }
+
+  return newest;
+}
+
 export async function scrapeMarketplace() {
-  const groups = getFacebookGroups();
+  const groups = await getFacebookGroups();
   const groupUrls = groups.map((group) => group.url);
   const hasGroups = groupUrls.length > 0;
-  const marketplaceLimit = hasGroups
-    ? Math.max(1, Math.ceil(config.maxListings / 2))
-    : config.maxListings;
-  const groupsLimit = hasGroups ? Math.max(1, Math.floor(config.maxListings / 2)) : 0;
+  const marketplaceLimit = config.maxMarketplaceListings;
+  const groupsLimit = hasGroups
+    ? groupUrls.length * config.maxGroupPostsPerGroup
+    : 0;
 
   const jobs = [discoverMarketplaceListings(marketplaceLimit)];
   if (hasGroups) {
@@ -230,7 +250,7 @@ export async function scrapeMarketplace() {
   const groupRows = results[1] || [];
 
   if (groupRows.length) {
-    updateFacebookGroupNames(collectGroupNames(groupRows));
+    await updateFacebookGroupNames(collectGroupNames(groupRows));
   }
 
   const apiErrors = [...marketplaceRows, ...groupRows]
@@ -252,7 +272,7 @@ export async function scrapeMarketplace() {
   ];
 
   const unique = dedupeByUrl(normalized);
-  const newest = sortByNewest(unique).slice(0, config.maxListings);
+  const newest = sortByNewest(unique);
 
   if (newest.length === 0) {
     const errorSummary = [...new Set(apiErrors)].join('; ');
