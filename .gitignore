@@ -1,4 +1,7 @@
+.worktrees/
 node_modules/
 .env
+.env.vercel*
 data/
 *.log
+.vercel

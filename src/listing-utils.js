@@ -1,4 +1,6 @@
 export function extractItemId(listing) {
+  if (listing.post_id) return String(listing.post_id);
+
   const fromField = listing.product_id || listing.id;
   if (fromField) return String(fromField);
 
@@ -18,11 +20,15 @@ function normalizeText(value) {
 }
 
 export function getDedupeKey(listing) {
+  if (listing.source && listing.id) {
+    return `${listing.source}:${listing.id}`;
+  }
+
   const itemId = extractItemId(listing);
   if (itemId) return `id:${itemId}`;
 
   const title = normalizeText(listing.title);
-  const price = listing.price ?? listing.final_price ?? listing.initial_price ?? '';
+  const price = listing.priceNum ?? listing.price ?? listing.final_price ?? listing.initial_price ?? '';
   const profileId = listing.seller?.profileId || listing.profile_id || listing.seller_id || '';
 
   return `fuzzy:${title}|${price}|${profileId}`;
@@ -41,8 +47,8 @@ export function dedupeListings(listings) {
 
 export function sortListingsByNewest(listings) {
   return [...listings].sort((a, b) => {
-    const dateA = new Date(a.listingDate || a.listing_date || a.scrapedAt || 0).getTime();
-    const dateB = new Date(b.listingDate || b.listing_date || b.scrapedAt || 0).getTime();
+    const dateA = new Date(a.postedAt || a.listingDate || a.scrapedAt || 0).getTime();
+    const dateB = new Date(b.postedAt || b.listingDate || b.scrapedAt || 0).getTime();
     return dateB - dateA;
   });
 }

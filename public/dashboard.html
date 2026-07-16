@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monitoring centrum · NoLabrEx</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/dashboard.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <a href="/">← Leady</a>
+          <span class="sep">/</span>
+          <span>Monitoring centrum</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="alert-btn" id="alertBtn" aria-label="Alerty">
+            🔔 <span class="alert-count hidden" id="alertCount">0</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshBtn">Obnoviť</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Reality · Prehľad</div>
+            <h1>Sync &amp; <em>operácie</em>.</h1>
+          </div>
+          <div class="right">
+            <span class="pipeline-pill" id="pipelineStatus">Načítavam…</span>
+          </div>
+        </div>
+
+        <div class="kpi-row" id="kpiRow"></div>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <h3>Scraping pipeline</h3>
+              <span class="meta" id="lastSyncMeta">—</span>
+            </div>
+            <p class="card-text" id="pipelineText">Kontrola stavu scrapingu a zdrojov.</p>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" href="/">Otvoriť leady</a>
+              <button type="button" class="btn btn-secondary btn-sm" id="openAlertsBtn">Zobraziť alerty</button>
+            </div>
+            <div class="mini-kpis" id="miniKpis"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>Zdroje</h3>
+              <span class="meta">aktívne kanály</span>
+            </div>
+            <div id="sourcesList"></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>Používatelia &amp; stav</h3>
+            <span class="meta" id="usersMeta">—</span>
+          </div>
+          <div class="table-wrap">
+            <table class="dt">
+              <thead>
+                <tr>
+                  <th>Používateľ</th>
+                  <th>Tenant</th>
+                  <th>Rola</th>
+                  <th>Stav pipeline</th>
+                  <th>Posledný sync</th>
+                  <th class="num">Leady</th>
+                  <th class="num">Alerty</th>
+                  <th>Aktivita</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <h3>Aktívne alerty</h3>
+              <span class="meta" id="alertsMeta">—</span>
+            </div>
+            <div class="alerts-list" id="alertsList"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>História behov</h3>
+              <span class="meta" id="runsMeta">—</span>
+            </div>
+            <div class="timeline" id="runsList"></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>Posledná aktivita</h3>
+            <span class="meta" id="activityMeta">—</span>
+          </div>
+          <div class="timeline" id="activityList"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="drawer hidden" id="alertsDrawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-drawer></div>
+      <aside class="drawer-panel">
+        <div class="drawer-head">
+          <h2>Všetky alerty</h2>
+          <button type="button" class="drawer-close" data-close-drawer>×</button>
+        </div>
+        <div class="drawer-body" id="alertsDrawerList"></div>
+      </aside>
+    </div>
+
+    <script src="/dashboard.js"></script>
+  </body>
+</html>

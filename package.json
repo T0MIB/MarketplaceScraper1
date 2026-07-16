@@ -2,13 +2,22 @@
   "name": "fb-marketplace-scraper",
   "version": "1.0.0",
   "private": true,
-  "description": "Facebook Marketplace scraper for Slovak real estate via Bright Data",
+  "description": "Facebook Marketplace scraper for Slovak real estate via Bright Data (nolabrex upstream)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Peto-Sloboda/nolabrex-prototyp.git",
+    "directory": "scraper/fb-brightdata"
+  },
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "env:pull": "vercel link --yes --project backend && vercel env pull .env.vercel.production --yes --environment=production && vercel link --yes --project frontend --scope t0mibs-projects && vercel env pull .env.vercel.frontend.production --yes --environment=production && node scripts/merge-vercel-env.mjs",
+    "nolabrex:sync": "node scripts/sync-to-nolabrex.mjs",
+    "nolabrex:status": "git -C .worktrees/nolabrex status --short"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.110.6",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "node-cron": "^3.0.3"

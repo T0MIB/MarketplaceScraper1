@@ -1,6 +1,7 @@
 import { config } from './config.js';
 
 function parsePrice(listing) {
+  if (typeof listing.priceNum === 'number') return listing.priceNum;
   if (typeof listing.final_price === 'number') return listing.final_price;
   if (typeof listing.initial_price === 'number') return listing.initial_price;
   if (typeof listing.price === 'number') return listing.price;
@@ -11,7 +12,7 @@ function isRealEstateListing(listing) {
   const category = String(listing.root_category || listing.category || '').toLowerCase();
   if (/property|home sales|rentals/i.test(category)) return true;
 
-  const haystack = [listing.title, listing.description, listing.url]
+  const haystack = [listing.title, listing.description, listing.listingUrl, listing.url]
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
@@ -54,7 +55,9 @@ function isSuspiciousPrice(price) {
 function isInSlovakia(listing) {
   if (listing.country_code === 'SK') return true;
 
-  const location = String(listing.location || listing.title || listing.description || '').toLowerCase();
+  const location = String(
+    listing.location || listing.locationText || listing.title || listing.description || '',
+  ).toLowerCase();
   const slovakMarkers = [
     'slovak', 'bratislava', 'košice', 'kosice', 'žilina', 'zilina', 'nitra',
     'prešov', 'presov', 'banská', 'banska', 'trnava', 'trenčín', 'trencin',
