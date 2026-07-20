@@ -1,8 +1,9 @@
 import { spawn } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { checkTablesReady } from './db.js';
+import { checkTablesReady, getDbBackend } from './db.js';
 import { config } from './config.js';
+import { isPgConfigured } from './pg.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -27,19 +28,23 @@ export async function ensureDatabaseReady() {
   }
 
   const hasDbCredentials = Boolean(
-    config.databaseUrl || process.env.SUPABASE_DB_PASSWORD?.trim(),
+    isPgConfigured() || config.databaseUrl || process.env.SUPABASE_DB_PASSWORD?.trim(),
   );
 
   if (!hasDbCredentials) {
-    console.warn(
-      'Supabase tabuľky chýbajú. Pridaj SUPABASE_DB_PASSWORD do .env a spusti: npm run db:setup && npm run db:migrate',
-    );
-    console.warn('Alebo vlož SQL zo súboru supabase/schema.sql do Supabase SQL Editora.');
+    const backend = getDbBackend();
+    if (backend === 'none') {
+      console.warn(
+        'DB nie je nakonfigurovaná. GCP: npm run gcp:env:pull && npm run gcp:proxy && npm run db:setup',
+      );
+      console.warn('Alebo Supabase: SUPABASE_DB_PASSWORD v .env + npm run db:setup && npm run db:migrate');
+    }
     return false;
   }
 
   try {
-    console.log('Vytváram Supabase schému…');
+    const label = isPgConfigured() ? 'GCP Cloud SQL' : 'Supabase';
+    console.log(`Vytváram ${label} schému…`);
     await runScript('setup-db.mjs');
     console.log('Migrujem JSON dáta do DB…');
     await runScript('migrate-json-to-db.mjs');

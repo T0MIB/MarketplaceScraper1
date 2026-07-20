@@ -7,8 +7,7 @@ import { scrapeMarketplace, scrapeMarketplaceOnly } from './src/scraper.js';
 import { readStore, saveError, saveListings, setSchedulePaused, getDisplayListings, getFacebookGroups, addFacebookGroup, removeFacebookGroup } from './src/store.js';
 import { evaluateScrapeResult, markAlertRead } from './src/monitoring-store.js';
 import { getDashboardPayload, startMonitoringLoop } from './src/monitoring.js';
-import { checkSupabaseHealth } from './src/supabase.js';
-import { checkTablesReady } from './src/db.js';
+import { checkDatabaseHealth, checkTablesReady, getDbBackend } from './src/db.js';
 import { ensureDatabaseReady } from './src/db-init.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -173,8 +172,9 @@ app.get('/api/dashboard/users', async (_req, res) => {
 });
 
 app.get('/api/integrations/health', async (_req, res) => {
-  const supabase = await checkSupabaseHealth();
+  const databaseHealth = await checkDatabaseHealth();
   const tablesReady = await checkTablesReady();
+  const dbBackend = getDbBackend();
   let brightData = { ok: false, reason: 'missing_credentials' };
 
   if (config.brightDataApiKey) {
@@ -188,27 +188,32 @@ app.get('/api/integrations/health', async (_req, res) => {
     }
   }
 
-  let backend = { ok: false, reason: 'not_configured' };
+  let backendApi = { ok: false, reason: 'not_configured' };
   if (config.backendApiUrl) {
     try {
       const response = await fetch(config.backendApiUrl, { method: 'GET' });
-      backend = { ok: response.ok, status: response.status, url: config.backendApiUrl };
+      backendApi = { ok: response.ok, status: response.status, url: config.backendApiUrl };
     } catch (error) {
-      backend = { ok: false, reason: error.message, url: config.backendApiUrl };
+      backendApi = { ok: false, reason: error.message, url: config.backendApiUrl };
     }
   }
 
   res.json({
-    supabase,
-    brightData,
-    backend,
     database: {
-      ok: tablesReady,
-      configured: tablesReady,
-      storage: 'supabase',
+      ...databaseHealth,
+      tablesReady,
+      backend: dbBackend,
+      storage: dbBackend === 'gcp-cloud-sql' ? 'gcp-cloud-sql' : dbBackend,
     },
+    brightData,
+    backendApi,
     gemini: { ok: Boolean(config.geminiApiKey), configured: Boolean(config.geminiApiKey) },
-    vercelProject: 't0mibs-projects/backend',
+    gcp: {
+      projectId: config.gcpProjectId,
+      cloudSqlInstance: config.cloudSqlInstance,
+      configured: Boolean(config.databaseUrl),
+    },
+    vercelProject: 'no-labr-ex/leadflow-ai',
   });
 });
 
@@ -318,10 +323,15 @@ app.listen(config.port, async () => {
 
   const dbReady = await ensureDatabaseReady();
   if (dbReady) {
-    console.log('Úložisko: Supabase PostgreSQL');
+    const backend = getDbBackend();
+    console.log(
+      backend === 'gcp-cloud-sql'
+        ? 'Úložisko: GCP Cloud SQL (PostgreSQL)'
+        : 'Úložisko: Supabase PostgreSQL',
+    );
     startMonitoringLoop();
   } else {
-    console.log('Úložisko: data/listings.json (dočasne, kým nenastavíš Supabase DB)');
+    console.log('Úložisko: data/listings.json (dočasne, kým nenastavíš GCP alebo Supabase DB)');
     startMonitoringLoop();
   }
 

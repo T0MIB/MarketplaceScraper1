@@ -2,20 +2,19 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
+import '../src/load-env.js';
 import pg from 'pg';
-
-dotenv.config();
+import { config } from '../src/config.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 function resolveDatabaseUrl() {
-  if (process.env.DATABASE_URL?.trim()) {
-    return process.env.DATABASE_URL.trim();
+  if (config.databaseUrl) {
+    return config.databaseUrl;
   }
 
   const password = process.env.SUPABASE_DB_PASSWORD?.trim();
-  const url = process.env.SUPABASE_URL?.trim();
+  const url = config.supabaseUrl;
   if (!password || !url) return null;
 
   const ref = url.match(/https:\/\/([^.]+)\.supabase\.co/)?.[1];
@@ -27,20 +26,27 @@ function resolveDatabaseUrl() {
 const databaseUrl = resolveDatabaseUrl();
 
 if (!databaseUrl) {
-  console.error('Chýba DATABASE_URL alebo SUPABASE_DB_PASSWORD + SUPABASE_URL');
-  console.error('Supabase → Project Settings → Database → Connection string (URI)');
+  console.error('Chýba DATABASE_URL (GCP Cloud SQL) alebo SUPABASE_DB_PASSWORD + SUPABASE_URL');
+  console.error('');
+  console.error('GCP: npm run gcp:env:pull  (Secret Manager → .env.local)');
+  console.error('     cloud-sql-proxy + DATABASE_URL=postgresql://nolabrex:HESLO@127.0.0.1:5432/nolabrex');
   process.exit(1);
 }
 
-const schemaPath = path.join(root, 'supabase', 'schema.sql');
+const useGcp = Boolean(config.databaseUrl);
+const schemaPath = path.join(root, useGcp ? 'sql/schema-gcp.sql' : 'supabase/schema.sql');
 const sql = fs.readFileSync(schemaPath, 'utf8');
 
-const client = new pg.Client({ connectionString: databaseUrl, ssl: { rejectUnauthorized: false } });
+const useSsl = /supabase|pooler\.supabase/i.test(databaseUrl);
+const client = new pg.Client({
+  connectionString: databaseUrl,
+  ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+});
 
 try {
   await client.connect();
   await client.query(sql);
-  console.log('✓ Schéma vytvorená v Supabase PostgreSQL');
+  console.log(useGcp ? '✓ Schéma vytvorená v GCP Cloud SQL' : '✓ Schéma vytvorená v Supabase PostgreSQL');
 } catch (error) {
   console.error('Chyba pri vytváraní schémy:', error.message);
   process.exit(1);

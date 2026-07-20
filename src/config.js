@@ -1,6 +1,4 @@
-import dotenv from 'dotenv';
-
-dotenv.config();
+import './load-env.js';
 
 function cleanEnv(value) {
   return String(value || '').trim().replace(/\\n$/g, '');
@@ -23,6 +21,10 @@ export const config = {
   jwtSecret: cleanEnv(process.env.JWT_SECRET),
   backendApiUrl: cleanEnv(process.env.BACKEND_API_URL || process.env.VITE_API_URL),
   databaseUrl: cleanEnv(process.env.DATABASE_URL),
+  gcpProjectId: cleanEnv(process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || 'nolabrex'),
+  cloudSqlInstance: cleanEnv(
+    process.env.CLOUD_SQL_INSTANCE || 'nolabrex:europe-west1:nolabrex-pg',
+  ),
   datasetId: 'gd_lvt9iwuh6fbcwmx1a',
   groupsDatasetId: 'gd_lz11l67o2cb3r0lkj3',
   brightDataUrl: 'https://api.brightdata.com/datasets/v3/scrape',

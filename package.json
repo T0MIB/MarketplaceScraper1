@@ -12,7 +12,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "env:pull": "vercel link --yes --project backend && vercel env pull .env.vercel.production --yes --environment=production && vercel link --yes --project frontend --scope t0mibs-projects && vercel env pull .env.vercel.frontend.production --yes --environment=production && node scripts/merge-vercel-env.mjs",
+    "env:pull": "vercel link --yes --scope no-labr-ex --project leadflow-ai && vercel env pull .env.local --yes --environment=production",
+    "env:pull:legacy": "vercel link --yes --project backend && vercel env pull .env.vercel.production --yes --environment=production && vercel link --yes --project frontend --scope t0mibs-projects && vercel env pull .env.vercel.frontend.production --yes --environment=production && node scripts/merge-vercel-env.mjs",
+    "gcp:env:pull": "node scripts/pull-gcp-secrets.mjs",
+    "gcp:proxy": "cloud-sql-proxy nolabrex:europe-west1:nolabrex-pg --port 5432 --token \"$(/opt/homebrew/bin/gcloud auth print-access-token)\"",
     "nolabrex:sync": "node scripts/sync-to-nolabrex.mjs",
     "nolabrex:status": "git -C .worktrees/nolabrex status --short",
     "db:setup": "node scripts/setup-db.mjs",
